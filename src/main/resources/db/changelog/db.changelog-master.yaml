@@ -1,0 +1,104 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: Maycon
+
+      changes:
+        - createTable:
+            tableName: transactions
+
+            columns:
+              - column:
+                  name: transaction_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: description
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: transaction_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: amount
+                  type: DECIMAL(19,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: currency
+                  type: VARCHAR(3)
+                  defaultValue: USD
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 2
+      author: Maycon
+
+      changes:
+        - createTable:
+            tableName: transaction_idempotency
+
+            columns:
+              - column:
+                  name: idempotency_key
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: transaction_id
+                  type: UUID
+
+              - column:
+                  name: request_hash
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: processed_at
+                  type: TIMESTAMP
+
+        - addForeignKeyConstraint:
+            baseTableName: transaction_idempotency
+            baseColumnNames: transaction_id
+
+            referencedTableName: transactions
+            referencedColumnNames: transaction_id
+
+            constraintName: fk_transaction_idempotency_transaction
+  - changeSet:
+      id: 3
+      author: Maycon
+
+      changes:
+        - createIndex:
+            tableName: transaction_idempotency
+            indexName: idx_transaction_idempotency_status
+
+            columns:
+              - column:
+                  name: status

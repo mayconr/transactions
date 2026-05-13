@@ -1,0 +1,28 @@
+spring:
+  profiles:
+    active: local
+  application:
+    name: transaction
+  datasource:
+    url: jdbc:h2:file:./data/transactions;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  h2:
+    console:
+      enabled: true
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+springdoc:
+  swagger-ui:
+    enabled: ${SPRING_DOC_ENABLED:false}
+
+exchange:
+  rates:
+    resource: classpath:rates/RprtRateXchgCln_20251201_20260331.json
